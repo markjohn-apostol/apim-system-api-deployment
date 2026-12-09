@@ -1,0 +1,9 @@
+{
+  "resourceGroup": "<REPLACE-PROD-RESOURCE-GROUP>",
+  "apimServiceName": "<REPLACE-PROD-APIM-NAME>",
+  "apiId": "custom-anaplan-api",
+  "apiDisplayName": "Custom Anaplan Sample API",
+  "apiPath": "anaplan",
+  "serviceUrl": "<REPLACE-PROD-BACKEND-URL>",
+  "subscriptionRequired": true
+}

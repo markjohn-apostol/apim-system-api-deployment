@@ -1,0 +1,137 @@
+name: Deploy Custom Anaplan API
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        type: choice
+        options:
+          - sandbox
+          - dev
+          - prod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-anaplan-api-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate OpenAPI specification
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Install OpenAPI validator
+        run: python -m pip install --disable-pip-version-check openapi-spec-validator==0.7.2
+
+      - name: Validate Anaplan OpenAPI specification
+        run: python -m openapi_spec_validator apis/anaplan-api.yml
+
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Load environment configuration
+        id: config
+        env:
+          CONFIG_FILE: environments/${{ inputs.environment }}.json
+        run: |
+          set -euo pipefail
+          for key in resourceGroup apimServiceName apiId apiDisplayName apiPath serviceUrl subscriptionRequired; do
+            value="$(jq -er --arg k "$key" '.[$k] | tostring' "$CONFIG_FILE")" || {
+              echo "::error file=$CONFIG_FILE::Missing required setting '$key'."
+              exit 1
+            }
+            if [[ "$value" == *"<REPLACE-"* ]]; then
+              echo "::error file=$CONFIG_FILE::Setting '$key' still contains a placeholder."
+              exit 1
+            fi
+            echo "$key=$value" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Import API into APIM
+        env:
+          RESOURCE_GROUP: ${{ steps.config.outputs.resourceGroup }}
+          APIM_NAME: ${{ steps.config.outputs.apimServiceName }}
+          API_ID: ${{ steps.config.outputs.apiId }}
+          API_DISPLAY_NAME: ${{ steps.config.outputs.apiDisplayName }}
+          API_PATH: ${{ steps.config.outputs.apiPath }}
+          SERVICE_URL: ${{ steps.config.outputs.serviceUrl }}
+          SUBSCRIPTION_REQUIRED: ${{ steps.config.outputs.subscriptionRequired }}
+        run: |
+          set -euo pipefail
+          az apim api import \
+            --resource-group "$RESOURCE_GROUP" \
+            --service-name "$APIM_NAME" \
+            --api-id "$API_ID" \
+            --display-name "$API_DISPLAY_NAME" \
+            --path "$API_PATH" \
+            --service-url "$SERVICE_URL" \
+            --protocols https \
+            --subscription-required "$SUBSCRIPTION_REQUIRED" \
+            --specification-format OpenApi \
+            --specification-path apis/anaplan-api.yml \
+            --output none
+
+      - name: Verify deployed API
+        env:
+          RESOURCE_GROUP: ${{ steps.config.outputs.resourceGroup }}
+          APIM_NAME: ${{ steps.config.outputs.apimServiceName }}
+          API_ID: ${{ steps.config.outputs.apiId }}
+        run: |
+          set -euo pipefail
+          az apim api show \
+            --resource-group "$RESOURCE_GROUP" \
+            --service-name "$APIM_NAME" \
+            --api-id "$API_ID" \
+            --query "{id:name, path:path, serviceUrl:serviceUrl}" \
+            --output table
+          az apim api operation show \
+            --resource-group "$RESOURCE_GROUP" \
+            --service-name "$APIM_NAME" \
+            --api-id "$API_ID" \
+            --operation-id getHealth \
+            --query "{operation:name, method:method, url:urlTemplate}" \
+            --output table
+
+      - name: Record deployment
+        if: always()
+        run: |
+          {
+            echo "### Custom Anaplan API deployment"
+            echo "- Environment: ${{ inputs.environment }}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Outcome: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
