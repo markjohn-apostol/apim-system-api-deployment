@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info:
+  title: Custom Anaplan Sample API
+  description: Sample custom API contract, not an official Anaplan API definition.
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+    description: Placeholder URL; replace with your backend URL before deployment.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Get service health
+      description: Returns the health status of the service.
+      responses:
+        '200':
+          description: The service is healthy.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+              example:
+                status: ok
