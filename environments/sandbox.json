@@ -2,7 +2,7 @@
   "resourceGroup": "rg-integration-sbx",
   "apimServiceName": "apim-integration-sbx",
   "apiId": "custom-anaplan-api",
-  "apiDisplayName": "Custom Anaplan Sample API",
+  "apiDisplayName": "Anaplan API",
   "apiPath": "anaplan",
   "serviceUrl": "https://api.example.com",
   "subscriptionRequired": true
