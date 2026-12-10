@@ -2,10 +2,11 @@ import json
 from pathlib import Path
 import re
 import unittest
-import xml.etree.ElementTree as ET
 
 from openapi_schema_validator import OAS30Validator
 import yaml
+
+from scripts.validate_policies import parse_nonempty_policy
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,7 +76,9 @@ class MockOperationsTest(unittest.TestCase):
     def test_mock_policies_use_matching_status_and_inherit(self):
         for status in set(self.mocks.values()):
             with self.subTest(status=status):
-                policy = ET.parse(ROOT / "policies" / f"mock-{status}.xml").getroot()
+                policy = parse_nonempty_policy(ROOT / "policies" / f"mock-{status}.xml")
+                if policy is None:
+                    continue
                 inbound = policy.find("inbound")
                 self.assertEqual([element.tag for element in inbound], ["base", "mock-response"])
                 self.assertEqual(

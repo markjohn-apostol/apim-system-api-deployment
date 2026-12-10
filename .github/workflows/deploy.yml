@@ -41,6 +41,9 @@ jobs:
       - name: Validate Anaplan OpenAPI specification
         run: python -m openapi_spec_validator apis/anaplan-api.yml
 
+      - name: Validate non-empty policy XML
+        run: python scripts/validate_policies.py
+
       - name: Validate mock operations
         run: python -m unittest discover -s tests
 

@@ -19,9 +19,12 @@ API path is a prefix; for example, the sandbox investor path is
 The workflow does not create a product or associate this API with one;
 configure any required product membership and consumer access separately.
 
-Run `python -m openapi_spec_validator apis/anaplan-api.yml` and
+Run `python -m openapi_spec_validator apis/anaplan-api.yml`,
+`python scripts/validate_policies.py`, and
 `python -m unittest discover -s tests` after installing the workflow's pinned
-OpenAPI validator. These are static checks, not gateway tests.
+OpenAPI validator. The policy check skips empty or whitespace-only XML files
+and checks the rest for XML well-formedness; it does not validate APIM policy
+semantics or gateway compatibility. These are static checks, not gateway tests.
 
 Before deploying, configure the target environment JSON, GitHub environment
 protection, Azure OIDC credentials and appropriate APIM permissions. The import
