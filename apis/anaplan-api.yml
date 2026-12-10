@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Custom Anaplan Sample API
+  title: Anaplan API
   description: Sample custom API contract, not an official Anaplan API definition.
   version: 1.0.0
 servers:
