@@ -121,11 +121,17 @@ jobs:
             --url "$policy_url" \
             --body "@$policy_body" \
             --output none
-          policy_format="$(az rest --method get --url "$policy_url" --query properties.format --output tsv)"
-          if [[ "$policy_format" != "rawxml" ]]; then
-            echo "::error::Health operation policy was not stored as raw XML."
-            exit 1
-          fi
+          deployed_policy="$RUNNER_TEMP/deployed-health-operation-policy.xml"
+          az rest --method get --url "$policy_url" --output-file "$deployed_policy" --output none
+          python3 - policies/get-health.xml "$deployed_policy" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          expected = ET.canonicalize(from_file=sys.argv[1], strip_text=True)
+          actual = ET.canonicalize(from_file=sys.argv[2], strip_text=True)
+          if expected != actual:
+              raise SystemExit("::error::Deployed health operation policy does not match the repository policy.")
+          PY
 
       - name: Verify deployed API
         env:
