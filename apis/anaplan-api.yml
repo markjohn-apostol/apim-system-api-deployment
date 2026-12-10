@@ -1,7 +1,10 @@
 openapi: 3.0.3
 info:
   title: Anaplan API
-  description: Sample custom API contract, not an official Anaplan API definition.
+  description: >
+    Mock custom API contract, not an official Anaplan API definition.
+    Responses are fixed examples; identifiers, filters and request bodies are
+    not evaluated, and no Anaplan actions are executed.
   version: 1.0.0
 servers:
   - url: https://api.example.com
@@ -28,3 +31,464 @@ paths:
                       - ok
               example:
                 status: ok
+  /investors:
+    get:
+      operationId: get-investors
+      summary: List investors
+      responses:
+        '200':
+          description: Mock investor master data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - investorId: investor-001
+                  name: Example Investor
+  /investors/{investorId}:
+    get:
+      operationId: get-investors-investorid
+      summary: Get an investor
+      parameters:
+        - name: investorId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fixed mock investor, regardless of the requested ID.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              example:
+                investorId: investor-001
+                name: Example Investor
+  /funds:
+    get:
+      operationId: get-funds
+      summary: List funds
+      responses:
+        '200':
+          description: Mock fund master data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - fundId: fund-001
+                  name: Example Fund
+  /funds/{fundId}:
+    get:
+      operationId: get-funds-fundid
+      summary: Get a fund
+      parameters:
+        - name: fundId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fixed mock fund, regardless of the requested ID.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              example:
+                fundId: fund-001
+                name: Example Fund
+  /entities:
+    get:
+      operationId: get-entities
+      summary: List legal entities
+      responses:
+        '200':
+          description: Mock legal entity master data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - entityId: entity-001
+                  name: Example Entity
+  /entities/{entityId}:
+    get:
+      operationId: get-entities-entityid
+      summary: Get a legal entity
+      parameters:
+        - name: entityId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fixed mock entity, regardless of the requested ID.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              example:
+                entityId: entity-001
+                name: Example Entity
+  /counterparties:
+    get:
+      operationId: get-counterparties
+      summary: List counterparties
+      responses:
+        '200':
+          description: Mock counterparty reference data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - counterpartyId: counterparty-001
+                  name: Example Counterparty
+  /capital:
+    get:
+      operationId: get-capital
+      summary: List capital transactions
+      responses:
+        '200':
+          description: Mock capital call transactions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - capitalCallId: call-001
+                  fundId: fund-001
+                  amount: 100000
+                  currency: USD
+  /capital-calls:
+    get:
+      operationId: get-capital-calls
+      summary: List capital calls
+      parameters:
+        - name: lastModified
+          in: query
+          required: false
+          description: Intended last-updated date filter; ignored by the mock.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Fixed mock capital calls.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - capitalCallId: call-001
+                  fundId: fund-001
+                  amount: 100000
+                  currency: USD
+                  lastModified: '2026-01-15'
+  /distributions:
+    get:
+      operationId: get-distributions
+      summary: List distributions
+      responses:
+        '200':
+          description: Mock distribution transactions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - distributionId: distribution-001
+                  fundId: fund-001
+                  amount: 25000
+                  currency: USD
+  /fund-transactions:
+    get:
+      operationId: get-fund-transactions
+      summary: List fund transactions
+      parameters:
+        - name: lastModified
+          in: query
+          required: false
+          description: Intended last-modified date filter; ignored by the mock.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Fixed mock fund transactions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - transactionId: fund-txn-001
+                  fundId: fund-001
+                  amount: 100000
+                  currency: USD
+                  lastModified: '2026-01-15'
+  /investment-transactions:
+    get:
+      operationId: get-investment-transactions
+      summary: List investment transactions
+      responses:
+        '200':
+          description: Mock investment transactions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - transactionId: investment-txn-001
+                  fundId: fund-001
+                  amount: 50000
+                  currency: USD
+  /valuations:
+    get:
+      operationId: get-valuations
+      summary: List valuations
+      parameters:
+        - name: period
+          in: query
+          required: false
+          description: Intended YYYYQ# period filter; ignored by the mock.
+          schema:
+            type: string
+            pattern: '^[0-9]{4}Q[1-4]$'
+      responses:
+        '200':
+          description: Fixed mock valuations.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - fundId: fund-001
+                  period: 2026Q1
+                  value: 1200000
+                  currency: USD
+  /anaplan/imports:
+    post:
+      operationId: post-anaplan-imports
+      summary: Run an import
+      description: Returns a mock job; no import is run.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                importId:
+                  type: string
+      responses:
+        '202':
+          description: Mock import job accepted.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              example:
+                jobId: mock-job-001
+                status: accepted
+  /anaplan/process:
+    post:
+      operationId: post-anaplan-process
+      summary: Run the carry calculation process
+      description: Returns a mock job; no process is run.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                processId:
+                  type: string
+      responses:
+        '202':
+          description: Mock process job accepted.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              example:
+                jobId: mock-job-001
+                status: accepted
+  /anaplan/processes/waterfall/run:
+    post:
+      operationId: post-anaplan-processes-waterfall-run
+      summary: Run the waterfall calculation process
+      description: Returns a mock job; no process is run.
+      responses:
+        '202':
+          description: Mock waterfall job accepted.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              example:
+                jobId: mock-job-001
+                status: accepted
+  /anaplan/jobs/{jobId}:
+    get:
+      operationId: get-anaplan-jobs-jobid
+      summary: Get job status
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fixed mock job status, regardless of the requested ID.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              example:
+                jobId: mock-job-001
+                status: completed
+  /anaplan/jobs/{jobId}/results:
+    get:
+      operationId: get-anaplan-jobs-jobid-results
+      summary: Get job results
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fixed mock job results, regardless of the requested ID.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              example:
+                jobId: mock-job-001
+                status: completed
+                message: Mock job completed; no Anaplan action was executed.
+  /carry-results:
+    get:
+      operationId: get-carry-results
+      summary: List carry results
+      parameters:
+        - name: fundId
+          in: query
+          required: false
+          description: Intended fund filter; ignored by the mock.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fixed mock carry results.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - fundId: fund-001
+                  amount: 10000
+                  currency: USD
+  /waterfall-results:
+    get:
+      operationId: get-waterfall-results
+      summary: List waterfall results
+      responses:
+        '200':
+          description: Mock waterfall output.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - fundId: fund-001
+                  amount: 20000
+                  currency: USD
+  /investor-allocations:
+    get:
+      operationId: get-investor-allocations
+      summary: List investor allocations
+      responses:
+        '200':
+          description: Mock investor allocation results.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - investorId: investor-001
+                  fundId: fund-001
+                  amount: 5000
+                  currency: USD
+  /fund-performance:
+    get:
+      operationId: get-fund-performance
+      summary: List fund performance metrics
+      responses:
+        '200':
+          description: Mock fund performance metrics.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+              example:
+                - fundId: fund-001
+                  period: 2026Q1
+                  netAssetValue: 1200000
+                  currency: USD
