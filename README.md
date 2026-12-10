@@ -19,6 +19,25 @@ API path is a prefix; for example, the sandbox investor path is
 The workflow does not create a product or associate this API with one;
 configure any required product membership and consumer access separately.
 
+## Global inbound CORS policy
+
+[policies/inbound.xml](policies/inbound.xml) contains the requested global
+inbound CORS configuration. It is an inbound section, not a complete APIM
+service policy, and the Anaplan workflow does not deploy it. After reviewing
+the target service's existing global policy, merge the `cors` element into
+**All APIs** > **Inbound processing**, preserving the other global policies.
+Do not replace the entire service policy with this file. Lower-scope policies
+must inherit the global inbound policy with `<base />` for it to apply.
+
+This allows credentialed requests from the literal `null` origin, which can
+include untrusted sandboxed or local documents; review the security impact
+across all APIs. Unmatched origins are not authorized by this policy, but
+`terminate-unmatched-request="false"` is not a general request-denial control.
+Microsoft's CORS policy reference describes allowed origins as `*` or an origin
+URI; acceptance of the literal `null` by the target APIM service and its
+gateway behavior must be verified before relying on it. If necessary, remove
+the added `cors` element to roll back, preserving the remaining global policy.
+
 Run `python -m openapi_spec_validator apis/anaplan-api.yml`,
 `python scripts/validate_policies.py`, and
 `python -m unittest discover -s tests` after installing the workflow's pinned
